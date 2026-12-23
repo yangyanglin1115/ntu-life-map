@@ -334,6 +334,7 @@ window.App = (() => {
       <div class="lm-row ${AtlasState.showGates ? "on" : ""}" onclick="MapEngine.toggleGates();App.renderLayerMenu()"><span class="lm-check">✓</span><div><div class="lm-label">臺大校門出入口標記</div><div class="lm-sub">顯示 G1–G10 校門位置</div></div></div>
       <div class="lm-sec">資料與回饋</div>
       <div class="lm-row" onclick="App.closeMenus(); App.openExport()"><span class="lm-label">匯出地圖資料（CSV / GeoJSON）</span></div>
+      <div class="lm-row" onclick="App.closeMenus(); App.forceRefreshApp()"><span class="lm-label">檢查並更新至最新版</span><span class="lm-sub">重新整理</span></div>
       <div class="lm-row" onclick="App.closeMenus(); App.openAbout()"><span class="lm-label">關於本站、許願新圖層與回饋</span></div>
     `;
   }
@@ -609,10 +610,36 @@ window.App = (() => {
       }
     }, 60000);
 
-    // Register PWA Service Worker (works on HTTPS / localhost)
+    // Register PWA Service Worker with iOS standalone auto-update on resume
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      let reloading = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (reloading) return;
+        reloading = true;
+        location.reload();
+      });
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(reg => {
+        reg.update().catch(() => {});
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") reg.update().catch(() => {});
+        });
+      }).catch(() => {});
     }
+  }
+
+  async function forceRefreshApp() {
+    AtlasUtil.showToast("正在檢查並套用最新版本…");
+    try {
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.update()));
+      }
+    } catch (e) {}
+    location.reload();
   }
 
   init();
@@ -621,6 +648,6 @@ window.App = (() => {
     closeMenus, openPanel, closePanel, openLightbox, closeLightbox,
     resetView, setTheme, switchDeck, refreshActiveLayers, renderLayerMenu,
     openNearby, openRanking, startAddPoint, openQuickModeOrCampus,
-    openExport, openAbout, sendFeedback, copyShareLink
+    openExport, openAbout, sendFeedback, copyShareLink, forceRefreshApp
   };
 })();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "ntu-life-atlas-v6";
+const CACHE_NAME = "ntu-life-atlas-v7";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -17,7 +17,14 @@ const SHELL_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {})
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.all(
+        SHELL_ASSETS.map((url) =>
+          fetch(url, { cache: "no-store" })
+            .then((res) => (res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      ))
   );
   self.skipWaiting();
 });
@@ -37,8 +44,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
 
+  const isCodeOrDoc = req.mode === "navigate" || /\.(html|css|js|json)$/i.test(url.pathname) || url.pathname.endsWith("/");
+
+  // Always revalidate HTML/CSS/JS/JSON with server (bypasses iOS Safari stale HTTP cache)
   event.respondWith(
-    fetch(req)
+    fetch(isCodeOrDoc ? new Request(req, { cache: "no-cache" }) : req)
       .then((res) => {
         if (res && res.status === 200) {
           const clone = res.clone();
