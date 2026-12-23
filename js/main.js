@@ -63,9 +63,17 @@ window.App = (() => {
     AtlasUtil.showToast(`已切換配色：${found.name}`);
   }
 
-  // Switch active deck card ("food" | "toilet" | "both")
+  function getActiveLayerIds() {
+    if (AtlasState.activeDeck === "food") return ["food"];
+    if (AtlasState.activeDeck === "toilet") return ["toilet"];
+    const valid = (AtlasState.customLayers || ["food", "toilet"]).filter(id => id === "food" || id === "toilet");
+    return valid.length ? valid.slice(0, AtlasConfig.MAX_OVERLAY_LAYERS || 2) : ["food", "toilet"];
+  }
+
+  // Switch active deck card ("food" | "toilet" | "custom")
   async function switchDeck(deckId, fromUserDeal = false) {
-    if (!["food", "toilet", "both"].includes(deckId)) deckId = "food";
+    if (deckId === "both") deckId = "custom";
+    if (!["food", "toilet", "custom"].includes(deckId)) deckId = "food";
     AtlasState.activeDeck = deckId;
     localStorage.setItem("ntu_atlas_deck_v1", deckId);
     if (fromUserDeal) {
@@ -76,43 +84,45 @@ window.App = (() => {
     closePanel();
     closeMenus();
 
+    const activeIds = getActiveLayerIds();
+    const hasFood = activeIds.includes("food");
+    const hasToilet = activeIds.includes("toilet");
+    const isDual = activeIds.length > 1;
+
     const cardMeta = AtlasConfig.DECK_CARDS.find(c => c.id === deckId) || AtlasConfig.DECK_CARDS[0];
-    document.getElementById("activeDeckName").textContent = cardMeta.shortName;
+    document.getElementById("activeDeckName").textContent = deckId === "custom" ? `自選套疊 (${activeIds.length})` : cardMeta.shortName;
     document.getElementById("logoTagline").textContent = cardMeta.tagline;
 
     const searchInput = document.getElementById("searchInput");
-    searchInput.placeholder = deckId === "food"
-      ? "搜尋店名、料理或路名…（按 /）"
-      : (deckId === "toilet" ? "搜尋館舍、性別友善、免治馬桶…（按 /）" : "搜尋餐廳、館舍或廁所…（按 /）");
+    searchInput.placeholder = isDual
+      ? "搜尋餐廳、館舍或廁所…（按 /）"
+      : (hasToilet ? "搜尋館舍、性別友善、免治馬桶…（按 /）" : "搜尋店名、料理或路名…（按 /）");
 
     // Toggle 10/20 walk pill visibility
     const walkToggle = document.getElementById("mode-toggle");
-    if (walkToggle) walkToggle.style.display = deckId === "toilet" ? "none" : "flex";
+    if (walkToggle) walkToggle.style.display = hasFood ? "flex" : "none";
     const mobileExtra = document.getElementById("mobileExtraLbl");
-    if (mobileExtra) mobileExtra.textContent = deckId === "toilet" ? "跳轉校區" : `${AtlasState.food.maxWalkMin} 分內`;
+    if (mobileExtra) mobileExtra.textContent = !hasFood ? "跳轉校區" : `${AtlasState.food.maxWalkMin} 分內`;
 
     // Lazy load required JSON(s)
-    if (deckId === "food" || deckId === "both") await FoodLayer.ensureLoaded();
-    if (deckId === "toilet" || deckId === "both") await ToiletLayer.ensureLoaded();
+    if (hasFood) await FoodLayer.ensureLoaded();
+    if (hasToilet) await ToiletLayer.ensureLoaded();
 
     refreshActiveLayers();
     if (fromUserDeal) {
-      AtlasUtil.showToast(`已出牌：${cardMeta.title}`);
+      AtlasUtil.showToast(deckId === "custom" ? `已套疊 ${activeIds.length} 個圖層` : `已出牌：${cardMeta.title}`);
     }
   }
 
   function refreshActiveLayers() {
-    const deck = AtlasState.activeDeck;
-    if (deck === "food") {
-      ToiletLayer.hide();
-      FoodLayer.render(false);
-    } else if (deck === "toilet") {
-      FoodLayer.hide();
-      ToiletLayer.render(false);
-    } else {
-      FoodLayer.render(true);
-      ToiletLayer.render(true);
-    }
+    const activeIds = getActiveLayerIds();
+    const hasFood = activeIds.includes("food");
+    const hasToilet = activeIds.includes("toilet");
+    const isDual = activeIds.length > 1;
+
+    if (hasFood) FoodLayer.render(isDual); else FoodLayer.hide();
+    if (hasToilet) ToiletLayer.render(isDual); else ToiletLayer.hide();
+
     renderRibbon();
     renderLegend();
     updateVisibleBadge();
@@ -120,10 +130,9 @@ window.App = (() => {
   }
 
   function updateVisibleBadge() {
-    const deck = AtlasState.activeDeck;
-    const count = (deck === "food" ? AtlasState.food.visible.length : 0)
-      + (deck === "toilet" ? AtlasState.toilet.visible.length : 0)
-      + (deck === "both" ? (AtlasState.food.visible.length + AtlasState.toilet.visible.length) : 0);
+    const activeIds = getActiveLayerIds();
+    const count = (activeIds.includes("food") ? AtlasState.food.visible.length : 0)
+      + (activeIds.includes("toilet") ? AtlasState.toilet.visible.length : 0);
     const el = document.getElementById("visibleCount");
     if (el) el.textContent = count;
   }
@@ -132,9 +141,12 @@ window.App = (() => {
   function renderRibbon() {
     const wrap = document.getElementById("ribbonScroll");
     if (!wrap) return;
-    const deck = AtlasState.activeDeck;
+    const activeIds = getActiveLayerIds();
+    const hasFood = activeIds.includes("food");
+    const hasToilet = activeIds.includes("toilet");
+    const isDual = activeIds.length > 1;
 
-    if (deck === "toilet") {
+    if (hasToilet && !hasFood) {
       const tf = AtlasState.toilet.filter;
       const items = [
         ["all", "全部廁所", ""],
@@ -177,7 +189,7 @@ window.App = (() => {
       </button>
     `;
 
-    if (deck === "both") {
+    if (isDual) {
       const tf = AtlasState.toilet.filter;
       html += `
         <div class="rib-sep"></div>
@@ -200,9 +212,12 @@ window.App = (() => {
   function renderLegend() {
     const el = document.getElementById("legend");
     if (!el) return;
-    const deck = AtlasState.activeDeck;
+    const activeIds = getActiveLayerIds();
+    const hasFood = activeIds.includes("food");
+    const hasToilet = activeIds.includes("toilet");
+    const isDual = activeIds.length > 1;
 
-    if (deck === "toilet") {
+    if (hasToilet && !hasFood) {
       const counts = {};
       AtlasState.toilet.visible.forEach(feat => {
         const meta = ToiletLayer.getPrimaryMeta(feat);
@@ -220,9 +235,9 @@ window.App = (() => {
       return;
     }
 
-    if (deck === "both") {
+    if (isDual) {
       el.innerHTML = `
-        <div class="lg-head"><span>雙圖層圖例</span><span style="color:var(--blue)">${AtlasState.food.visible.length + AtlasState.toilet.visible.length} 處</span></div>
+        <div class="lg-head"><span>自選套疊圖例</span><span style="color:var(--blue)">${AtlasState.food.visible.length + AtlasState.toilet.visible.length} 處</span></div>
         <div class="lg-sec">美食點位（圓 / 菱 / 方）</div>
         <div class="lg-row" onclick="App.switchDeck('food',true)"><span class="lg-shape circle" style="background:#c2410c"></span><span class="lg-lbl">餐廳與飲品</span><span class="lg-cnt">${AtlasState.food.visible.length}</span></div>
         <div class="lg-sec">校內廁所（圓角方標）</div>
@@ -255,12 +270,12 @@ window.App = (() => {
 
   // Advanced Filter Menu
   function renderFilterMenu() {
-    const deck = AtlasState.activeDeck;
+    const activeIds = getActiveLayerIds();
     const scroll = document.getElementById("filterScroll");
     const actions = document.getElementById("filterMenuActions");
     if (!scroll || !actions) return;
 
-    if (deck === "toilet") {
+    if (activeIds.length === 1 && activeIds[0] === "toilet") {
       document.getElementById("filterMenuHead").textContent = "廁所條件與校區";
       actions.innerHTML = `<button class="lm-action-btn" onclick="ToiletLayer.setFilter('all');App.closeMenus()">重設條件</button>`;
       scroll.innerHTML = `
@@ -326,16 +341,17 @@ window.App = (() => {
   // Unified Nearby List
   function openNearby() {
     const ref = AtlasState.userLatLng || [MapEngine.map.getCenter().lat, MapEngine.map.getCenter().lng];
-    const deck = AtlasState.activeDeck;
+    const activeIds = getActiveLayerIds();
+    const isDual = activeIds.length > 1;
     let items = [];
-    if (deck === "food" || deck === "both") {
+    if (activeIds.includes("food")) {
       items.push(...AtlasState.food.visible.map(f => ({
         kind: "food", id: f.properties.feature_id, name: f.properties.name,
         sub: `${f.properties.zone} · ${f.properties.price_range || f.properties.price_tier || ""}`,
         d: AtlasUtil.haversineM(ref[0], ref[1], f.geometry.coordinates[1], f.geometry.coordinates[0])
       })));
     }
-    if (deck === "toilet" || deck === "both") {
+    if (activeIds.includes("toilet")) {
       items.push(...AtlasState.toilet.visible.map(f => ({
         kind: "toilet", id: f.properties.feature_id, name: f.properties.name || f.properties.building,
         sub: `${ToiletLayer.getPrimaryMeta(f).label}${f.properties.is_24h === "是" ? " · 24H" : ""}`,
@@ -347,7 +363,7 @@ window.App = (() => {
     const rows = top.map(it => `
       <div class="sug-item" onclick="${it.kind === "food" ? `FoodLayer.selectById('${it.id}')` : `ToiletLayer.selectById('${it.id}')`}">
         <div>
-          <div class="sug-title">${deck === "both" ? `<span class="sug-kind ${it.kind}">${it.kind === "food" ? "美食" : "廁所"}</span>` : ""}${AtlasUtil.escapeHtml(it.name)}</div>
+          <div class="sug-title">${isDual ? `<span class="sug-kind ${it.kind}">${it.kind === "food" ? "美食" : "廁所"}</span>` : ""}${AtlasUtil.escapeHtml(it.name)}</div>
           <div class="sug-sub">${AtlasUtil.escapeHtml(it.sub)}</div>
         </div>
         <span class="sug-badge">${AtlasUtil.formatDist(it.d)}</span>
@@ -396,7 +412,8 @@ window.App = (() => {
   // Unified Add Point Flow
   function startAddPoint(kind = null) {
     closePanel();
-    if (!kind && AtlasState.activeDeck === "both") {
+    const activeIds = getActiveLayerIds();
+    if (!kind && activeIds.length > 1) {
       openPanel("參與式新增點位", `
         <p style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">請先選擇要新增哪一種校園生活點位：</p>
         <div class="p-actions">
@@ -497,10 +514,11 @@ window.App = (() => {
     refreshActiveLayers();
     if (!AtlasState.query) { searchDropdown.style.display = "none"; return; }
 
-    const deck = AtlasState.activeDeck;
+    const activeIds = getActiveLayerIds();
+    const isDual = activeIds.length > 1;
     const hits = [];
-    if (deck === "food" || deck === "both") {
-      AtlasState.food.visible.slice(0, deck === "both" ? 5 : 8).forEach(f => {
+    if (activeIds.includes("food")) {
+      AtlasState.food.visible.slice(0, isDual ? 5 : 8).forEach(f => {
         hits.push({
           kind: "food", id: f.properties.feature_id, name: f.properties.name,
           sub: `${f.properties.zone} · ${f.properties.signature_dish || ""}`,
@@ -508,8 +526,8 @@ window.App = (() => {
         });
       });
     }
-    if (deck === "toilet" || deck === "both") {
-      AtlasState.toilet.visible.slice(0, deck === "both" ? 5 : 8).forEach(f => {
+    if (activeIds.includes("toilet")) {
+      AtlasState.toilet.visible.slice(0, isDual ? 5 : 8).forEach(f => {
         const st = ToiletLayer.getStats(f.properties.feature_id);
         hits.push({
           kind: "toilet", id: f.properties.feature_id, name: f.properties.name || f.properties.building,
@@ -522,7 +540,7 @@ window.App = (() => {
     searchDropdown.innerHTML = hits.length ? hits.map(h => `
       <div class="sug-item" onclick="document.getElementById('searchDropdown').style.display='none';${h.kind === "food" ? `FoodLayer.selectById('${h.id}')` : `ToiletLayer.selectById('${h.id}')`}">
         <div>
-          <div class="sug-title">${deck === "both" ? `<span class="sug-kind ${h.kind}">${h.kind === "food" ? "美食" : "廁所"}</span>` : ""}${AtlasUtil.escapeHtml(h.name)}</div>
+          <div class="sug-title">${isDual ? `<span class="sug-kind ${h.kind}">${h.kind === "food" ? "美食" : "廁所"}</span>` : ""}${AtlasUtil.escapeHtml(h.name)}</div>
           <div class="sug-sub">${AtlasUtil.escapeHtml(h.sub)}</div>
         </div>
         <span class="sug-badge">${AtlasUtil.escapeHtml(h.badge)}</span>
@@ -566,7 +584,7 @@ window.App = (() => {
     const urlId = params.get("id");
     const urlQ = params.get("q");
 
-    const startDeck = ["food", "toilet", "both"].includes(urlLayer) ? urlLayer : AtlasState.activeDeck;
+    const startDeck = ["food", "toilet", "custom", "both"].includes(urlLayer) ? (urlLayer === "both" ? "custom" : urlLayer) : AtlasState.activeDeck;
     await switchDeck(startDeck, false);
 
     if (urlQ) {
@@ -585,8 +603,9 @@ window.App = (() => {
 
     // Refresh live open status every 60s
     setInterval(() => {
-      if ((AtlasState.activeDeck === "food" || AtlasState.activeDeck === "both") && !AtlasState.food.previewTime) {
-        FoodLayer.render(AtlasState.activeDeck === "both");
+      const ids = getActiveLayerIds();
+      if (ids.includes("food") && !AtlasState.food.previewTime) {
+        FoodLayer.render(ids.length > 1);
       }
     }, 60000);
 

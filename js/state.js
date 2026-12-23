@@ -2,8 +2,9 @@
    NTU Campus Atlas — Shared State & Utility Functions
    ========================================================= */
 window.AtlasState = {
-  // Active card: "food" | "toilet" | "both"
-  activeDeck: localStorage.getItem("ntu_atlas_deck_v1") || "food",
+  // Active card: "food" | "toilet" | "custom"
+  activeDeck: (localStorage.getItem("ntu_atlas_deck_v1") === "both" ? "custom" : localStorage.getItem("ntu_atlas_deck_v1")) || "food",
+  customLayers: JSON.parse(localStorage.getItem("ntu_atlas_custom_layers_v1") || '["food","toilet"]'),
   hasChosenDeck: localStorage.getItem("ntu_atlas_deck_seen_v1") === "1",
   theme: localStorage.getItem("ntu_atlas_theme_v1") || localStorage.getItem("ntu_food_theme_v1") || "terracotta",
   basemapIdx: 0,

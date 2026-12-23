@@ -104,11 +104,65 @@ window.DeckUI = (() => {
 
     const dealBtn = document.getElementById("deckDealBtn");
     const activeCard = cards[focusedIdx];
-    if (dealBtn && activeCard) {
-      dealBtn.textContent = activeCard.comingSoon
-        ? "許願下一張校園地圖"
-        : `出牌：進入${activeCard.shortName}`;
+    const covBar = document.getElementById("customOverlayBar");
+    if (covBar) {
+      const showCov = activeCard && activeCard.id === "custom";
+      covBar.classList.toggle("open", showCov);
+      if (showCov) renderCustomPicker();
     }
+    if (dealBtn && activeCard) {
+      if (activeCard.comingSoon) {
+        dealBtn.textContent = "許願下一張校園地圖";
+      } else if (activeCard.id === "custom") {
+        const n = (AtlasState.customLayers || []).length;
+        dealBtn.textContent = `出牌：套疊已選 ${n} 個圖層`;
+      } else {
+        dealBtn.textContent = `出牌：進入${activeCard.shortName}`;
+      }
+    }
+  }
+
+  function renderCustomPicker() {
+    const grid = document.getElementById("covGrid");
+    const cntEl = document.getElementById("covCount");
+    if (!grid) return;
+    const selected = AtlasState.customLayers || ["food", "toilet"];
+    const maxN = AtlasConfig.MAX_OVERLAY_LAYERS || 2;
+    if (cntEl) cntEl.textContent = `已選 ${selected.length} / ${maxN}（最多 ${maxN} 層）`;
+
+    grid.innerHTML = AtlasConfig.OVERLAY_OPTIONS.map(opt => {
+      const isOn = selected.includes(opt.id);
+      return `
+        <button type="button" class="cov-opt ${isOn ? "on" : ""}" ${opt.ready ? `onclick="DeckUI.toggleOverlayLayer('${opt.id}')"` : "disabled"}>
+          <span class="cov-chk">✓</span>
+          <span class="cov-dot" style="background:${opt.color}"></span>
+          <span style="min-width:0;">
+            <div class="cov-name">${AtlasUtil.escapeHtml(opt.name)}</div>
+            <div class="cov-sub">${AtlasUtil.escapeHtml(opt.sub)}</div>
+          </span>
+        </button>`;
+    }).join("");
+  }
+
+  function toggleOverlayLayer(layerId) {
+    const maxN = AtlasConfig.MAX_OVERLAY_LAYERS || 2;
+    let list = Array.isArray(AtlasState.customLayers) ? AtlasState.customLayers.slice() : ["food", "toilet"];
+    if (list.includes(layerId)) {
+      if (list.length <= 1) {
+        return AtlasUtil.showToast("至少需保留 1 個圖層喔！");
+      }
+      list = list.filter(id => id !== layerId);
+    } else {
+      if (list.length >= maxN) {
+        return AtlasUtil.showToast(`最多只能同時套疊 ${maxN} 個圖層！請先取消其中 1 層`);
+      }
+      list.push(layerId);
+    }
+    AtlasState.customLayers = list;
+    localStorage.setItem("ntu_atlas_custom_layers_v1", JSON.stringify(list));
+    renderCustomPicker();
+    const dealBtn = document.getElementById("deckDealBtn");
+    if (dealBtn) dealBtn.textContent = `出牌：套疊已選 ${list.length} 個圖層`;
   }
 
   function focusCard(idx) {
@@ -176,5 +230,5 @@ window.DeckUI = (() => {
     else if (e.key === "Escape") { e.preventDefault(); close(); }
   });
 
-  return { renderDeck, open, close, focusCard, toggleIosGuide, isOpen: () => isOpen };
+  return { renderDeck, open, close, focusCard, toggleIosGuide, toggleOverlayLayer, isOpen: () => isOpen };
 })();

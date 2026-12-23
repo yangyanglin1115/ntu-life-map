@@ -38,15 +38,15 @@ window.AtlasConfig = {
       iconSvg: `<svg viewBox="0 0 24 24"><path d="M4 12h16v2a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-2z"/><path d="M6 12V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v7"/><path d="M9 20l-1 2m7-2l1 2"/></svg>`
     },
     {
-      id: "both",
+      id: "custom",
       suit: "★ 03",
-      shortName: "雙層全開",
-      title: "校園雙圖層",
-      countLabel: "543 處點位",
-      desc: "美食（圓點）與廁所（圓角方標）同框瀏覽，覓食完順手找附近館舍洗手間。",
-      chips: ["自動視覺分層", "跨圖層搜尋", "全校整合"],
+      shortName: "自選套疊",
+      title: "自選套疊圖層",
+      countLabel: "最多 2 層",
+      desc: "自由挑選最多 2 個校園圖層同框套疊瀏覽，自動視覺分層不打架。",
+      chips: ["自由組合", "最多套疊 2 層", "自動視覺分層"],
       cardClass: "card-both",
-      tagline: "美食 × 廁所同框探索・臺大校園生活圖誌",
+      tagline: "自選套疊（最多 2 層）· 臺大校園生活圖誌",
       iconSvg: `<svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>`
     },
     {
@@ -62,6 +62,14 @@ window.AtlasConfig = {
       comingSoon: true,
       iconSvg: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>`
     }
+  ],
+
+  MAX_OVERLAY_LAYERS: 2,
+  OVERLAY_OPTIONS: [
+    { id: "food", name: "臺大美食地圖", sub: "329 處餐飲・圓/菱/方點", color: "#c2410c", ready: true },
+    { id: "toilet", name: "臺大廁所地圖", sub: "214 處廁所・圓角方標", color: "#0d9488", ready: true },
+    { id: "water", name: "校園飲水機地圖", sub: "即將推出・敬請期待", color: "#0284c7", ready: false },
+    { id: "study", name: "插座與讀書點", sub: "即將推出・敬請期待", color: "#7c3aed", ready: false }
   ],
 
   ZONE_COLORS: { "校內": "#0a6644", "118巷": "#c2410c", "公館": "#1a56c4", "溫州街": "#6d28d9" },

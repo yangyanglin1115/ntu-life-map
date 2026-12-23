@@ -193,6 +193,45 @@
 }
 .map-card.active .card-play-tag { opacity: 1; transform: translate3d(0, 0, 0); }
 
+/* Custom Overlay Picker (max 2 layers) */
+.custom-overlay-bar {
+  display: none; width: 100%; max-width: 480px; margin-top: 8px;
+  padding: 10px 13px; border-radius: 12px;
+  background: rgba(24, 21, 19, 0.84);
+  border: 1px solid rgba(251, 191, 36, 0.42);
+  color: #faf7f2;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+}
+.custom-overlay-bar.open { display: block; }
+.cov-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.72rem; font-weight: 800; color: #fde68a; margin-bottom: 8px;
+}
+.cov-limit { font-size: 0.68rem; color: rgba(250, 247, 242, 0.8); font-variant-numeric: tabular-nums; }
+.cov-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.cov-opt {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06); color: #faf7f2;
+  text-align: left; cursor: pointer; font-family: var(--font);
+  transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+}
+.cov-opt:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
+.cov-opt.on {
+  background: rgba(251, 191, 36, 0.18); border-color: #fbbf24;
+}
+.cov-opt:disabled { opacity: 0.42; cursor: not-allowed; border-style: dashed; }
+.cov-chk {
+  width: 17px; height: 17px; border-radius: 4px; flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 800; color: transparent;
+}
+.cov-opt.on .cov-chk { background: #fbbf24; border-color: #fbbf24; color: #1c1917; }
+.cov-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cov-name { font-size: 0.75rem; font-weight: 700; line-height: 1.2; }
+.cov-sub { font-size: 0.63rem; opacity: 0.74; margin-top: 1px; }
+
 /* Bottom Controls under the Fan */
 .deck-footer {
   margin-top: 16px; display: flex; align-items: center; gap: 10px;
