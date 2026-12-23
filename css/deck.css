@@ -4,9 +4,10 @@
    ========================================================= */
 #deck-overlay {
   position: fixed; inset: 0; z-index: 2000;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
-  padding: 20px 16px calc(26px + var(--safe-bottom));
-  background: radial-gradient(circle at 50% 65%, rgba(18, 16, 15, 0.56), rgba(12, 10, 10, 0.82));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(20px + var(--safe-top)) 16px calc(28px + var(--safe-bottom));
+  overflow-y: auto;
+  background: radial-gradient(circle at 50% 50%, rgba(18, 16, 15, 0.56), rgba(12, 10, 10, 0.84));
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   opacity: 0; pointer-events: none; visibility: hidden;
   transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
@@ -18,10 +19,11 @@
 }
 
 .deck-header {
-  text-align: center; color: #faf7f2; margin-bottom: 18px;
+  text-align: center; color: #faf7f2; margin-bottom: 30px;
   transform: translate3d(0, 16px, 0); opacity: 0;
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
   will-change: transform, opacity;
+  position: relative; z-index: 40;
 }
 #deck-overlay.open .deck-header {
   transform: translate3d(0, 0, 0); opacity: 1;
@@ -270,7 +272,9 @@
 .deck-dot.active { background: #faf7f2; transform: scale(1.35); }
 
 @media (max-width: 640px) {
-  .deck-stage { height: 300px; }
+  #deck-overlay { justify-content: center; padding-top: calc(16px + var(--safe-top)); padding-bottom: calc(36px + var(--safe-bottom)); }
+  .deck-header { margin-bottom: 32px; }
+  .deck-stage { height: 308px; margin-top: 4px; }
   .map-card { width: 204px; height: 282px; padding: 13px 14px; }
   .card-name { font-size: 1.14rem; }
   .card-emblem { width: 48px; height: 48px; margin-bottom: 10px; }
