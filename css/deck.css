@@ -1,0 +1,206 @@
+/* =========================================================
+   NTU Campus Atlas — 60fps GPU-Only Poker-Card Deck Switcher
+   Only animates transform (translate3d/rotate/scale) & opacity
+   ========================================================= */
+#deck-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 20px 16px calc(26px + var(--safe-bottom));
+  background: radial-gradient(circle at 50% 65%, rgba(18, 16, 15, 0.56), rgba(12, 10, 10, 0.82));
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  opacity: 0; pointer-events: none; visibility: hidden;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+  will-change: opacity;
+  user-select: none;
+}
+#deck-overlay.open {
+  opacity: 1; pointer-events: auto; visibility: visible;
+}
+
+.deck-header {
+  text-align: center; color: #faf7f2; margin-bottom: 18px;
+  transform: translate3d(0, 16px, 0); opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  will-change: transform, opacity;
+}
+#deck-overlay.open .deck-header {
+  transform: translate3d(0, 0, 0); opacity: 1;
+}
+.deck-eyebrow {
+  display: inline-block; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em;
+  text-transform: uppercase; color: #fed7aa; margin-bottom: 6px;
+}
+.deck-title {
+  font-family: var(--font-disp); font-size: clamp(1.32rem, 3.6vw, 1.75rem);
+  font-weight: 700; letter-spacing: 0.03em; color: #ffffff;
+}
+.deck-sub {
+  font-size: 0.8rem; color: rgba(250, 247, 242, 0.76); margin-top: 4px;
+}
+
+/* Fan Stage */
+.deck-stage {
+  position: relative; width: 100%; max-width: 780px; height: 340px;
+  display: flex; align-items: center; justify-content: center;
+  touch-action: pan-y;
+}
+
+/* Individual Playing Card */
+.map-card {
+  position: absolute;
+  width: 224px; height: 312px;
+  border-radius: 16px;
+  padding: 15px 16px;
+  display: flex; flex-direction: column; justify-content: space-between;
+  cursor: pointer;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.22);
+  transform-origin: 50% 92%;
+  transform: translate3d(var(--tx, 0px), var(--ty, 80px), 0) rotate(var(--rot, 0deg)) scale(var(--sc, 0.88));
+  opacity: 0;
+  transition: transform 0.34s cubic-bezier(0.22, 1.12, 0.36, 1), opacity 0.24s ease;
+  will-change: transform, opacity;
+  overflow: hidden;
+}
+#deck-overlay.open .map-card {
+  opacity: 1;
+}
+.map-card.dealing {
+  transform: translate3d(0px, -110px, 0) rotate(0deg) scale(1.06) !important;
+  opacity: 0 !important;
+  transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.22s ease !important;
+}
+
+/* Inner ornamental playing-card frame */
+.map-card::before {
+  content: ""; position: absolute; inset: 7px; border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.22); pointer-events: none;
+}
+/* Subtle top-left specular gloss */
+.map-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0.03) 42%, transparent 65%);
+}
+
+/* Card Themes */
+.map-card.card-food {
+  background: linear-gradient(155deg, #c2410c 0%, #8a2c09 55%, #3b170b 100%);
+  color: #fffaf5;
+}
+.map-card.card-toilet {
+  background: linear-gradient(155deg, #0d9488 0%, #115e59 52%, #132c33 100%);
+  color: #f0fdfa;
+}
+.map-card.card-both {
+  background: linear-gradient(155deg, #272220 0%, #1c1917 50%, #3a2314 100%);
+  color: #fef3c7;
+  border-color: rgba(251, 191, 36, 0.52);
+}
+.map-card.card-soon {
+  background: linear-gradient(155deg, rgba(45, 52, 64, 0.92) 0%, rgba(22, 27, 36, 0.94) 100%);
+  color: #e2e8f0;
+  border-style: dashed; border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Active / Focused Card Highlight */
+.map-card.active {
+  z-index: 30 !important;
+  box-shadow: 0 26px 56px rgba(0, 0, 0, 0.56), 0 0 0 2.5px rgba(255, 255, 255, 0.85);
+}
+
+/* Corner Playing-Card Indices */
+.card-corner {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; position: relative; z-index: 2;
+}
+.card-suit {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.86rem; font-weight: 800;
+}
+.card-count-pill {
+  font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.24);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Center Emblem + Typography */
+.card-center {
+  position: relative; z-index: 2; text-align: center; padding: 6px 4px;
+}
+.card-emblem {
+  width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+  display: flex; align-items: center; justify-content: center;
+}
+.card-emblem svg { width: 28px; height: 28px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.card-name {
+  font-family: var(--font-disp); font-size: 1.24rem; font-weight: 700;
+  letter-spacing: 0.03em; line-height: 1.25; margin-bottom: 6px;
+}
+.card-desc {
+  font-size: 0.73rem; line-height: 1.5; opacity: 0.88;
+}
+.card-chips {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 10px;
+}
+.card-chip {
+  font-size: 0.62rem; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+  background: rgba(0, 0, 0, 0.22); border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Bottom Index & Play Hint */
+.card-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.68rem; font-weight: 700; opacity: 0.85; position: relative; z-index: 2;
+}
+.card-play-tag {
+  padding: 3px 9px; border-radius: 99px; background: rgba(255, 255, 255, 0.94);
+  color: #1c1917; font-size: 0.68rem; font-weight: 800;
+  opacity: 0; transform: translate3d(0, 4px, 0);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.map-card.active .card-play-tag { opacity: 1; transform: translate3d(0, 0, 0); }
+
+/* Bottom Controls under the Fan */
+.deck-footer {
+  margin-top: 16px; display: flex; align-items: center; gap: 10px;
+  transform: translate3d(0, 14px, 0); opacity: 0;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1) 0.04s, opacity 0.28s ease 0.04s;
+}
+#deck-overlay.open .deck-footer { transform: translate3d(0, 0, 0); opacity: 1; }
+
+.deck-cta {
+  height: 40px; padding: 0 24px; border-radius: 99px; border: none;
+  background: #faf7f2; color: #231914; font-family: var(--font);
+  font-size: 0.86rem; font-weight: 800; cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease;
+}
+.deck-cta:hover { transform: scale(1.03); }
+.deck-cta:active { transform: scale(0.97); }
+
+.deck-close-btn {
+  height: 40px; padding: 0 16px; border-radius: 99px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1); color: #faf7f2;
+  font-family: var(--font); font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  transition: background 0.14s ease;
+}
+.deck-close-btn:hover { background: rgba(255, 255, 255, 0.2); }
+
+.deck-dots {
+  display: flex; gap: 6px; margin-top: 12px;
+}
+.deck-dot {
+  width: 7px; height: 7px; border-radius: 99px; border: none;
+  background: rgba(255, 255, 255, 0.32); cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.deck-dot.active { background: #faf7f2; transform: scale(1.35); }
+
+@media (max-width: 640px) {
+  .deck-stage { height: 300px; }
+  .map-card { width: 204px; height: 282px; padding: 13px 14px; }
+  .card-name { font-size: 1.14rem; }
+  .card-emblem { width: 48px; height: 48px; margin-bottom: 10px; }
+}

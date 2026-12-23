@@ -1,0 +1,135 @@
+/* =========================================================
+   NTU Campus Atlas — Unified Design Tokens & 4 Themes
+   ========================================================= */
+:root, html[data-theme="terracotta"] {
+  --bg: #f1ece3;
+  --paper: #faf7f2;
+  --surface: #ffffff;
+  --surface-glass: rgba(250, 247, 242, 0.96);
+  --panel-glass: rgba(255, 253, 249, 0.985);
+  --row-border: #efe8dd;
+  --navy: #231914;
+  --navy-fg: #ffffff;
+  --blue: #c2410c;
+  --blue-lt: #fff4ed;
+  --blue-mid: #fed7aa;
+  --blue-dark: #9a3412;
+  --accent: #c8281f;
+  --green: #0a6644;
+  --amber: #b45309;
+  --violet: #7c3aed;
+  --teal: #0d9488;
+  --sky: #0284c7;
+  --rose: #e11d48;
+  --rule: #e2d9cb;
+  --muted: #6b5e54;
+  --muted-lt: #9e8f83;
+  --text: #231914;
+  --tip-bg: #231914;
+  --tip-fg: #ffffff;
+  --on-primary: #ffffff;
+  --label-halo: #ffffff;
+  --bldg-lbl: rgba(35, 25, 20, 0.78);
+  --z-campus: #0a6644;
+  --z-118: #c2410c;
+  --z-gongguan: #1a56c4;
+  --z-wenzhou: #6d28d9;
+  --shadow-xs: 0 1px 2px rgba(35, 25, 20, 0.06);
+  --shadow-sm: 0 2px 6px rgba(35, 25, 20, 0.08), 0 1px 2px rgba(35, 25, 20, 0.04);
+  --shadow: 0 3px 14px rgba(35, 25, 20, 0.09), 0 1px 4px rgba(35, 25, 20, 0.05);
+  --shadow-lg: 0 12px 40px rgba(35, 25, 20, 0.16), 0 3px 10px rgba(35, 25, 20, 0.06);
+  --radius: 10px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --topbar-h: 52px;
+  --ribbon-h: 42px;
+  --header-h: 94px;
+  --panel-w: 372px;
+  --font: 'DM Sans', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-disp: 'Noto Serif TC', 'DM Serif Display', Georgia, serif;
+  --ease: 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html[data-theme="botanical"] {
+  --bg: #e9f0ea;
+  --paper: #f6f9f6;
+  --surface: #ffffff;
+  --surface-glass: rgba(246, 249, 246, 0.96);
+  --panel-glass: rgba(252, 254, 252, 0.985);
+  --row-border: #e6efe8;
+  --navy: #12261c;
+  --navy-fg: #ffffff;
+  --blue: #157347;
+  --blue-lt: #ecf7f0;
+  --blue-mid: #b7e4c7;
+  --blue-dark: #0f5132;
+  --rule: #d2e0d6;
+  --muted: #52665a;
+  --muted-lt: #8aa092;
+  --text: #12261c;
+  --tip-bg: #12261c;
+  --tip-fg: #ffffff;
+  --on-primary: #ffffff;
+  --bldg-lbl: rgba(18, 38, 28, 0.78);
+}
+
+html[data-theme="ink"] {
+  --bg: #eef1f6;
+  --paper: #fafbfd;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.96);
+  --panel-glass: rgba(255, 255, 255, 0.985);
+  --row-border: #eef1f6;
+  --navy: #0e1b2e;
+  --navy-fg: #ffffff;
+  --blue: #1a56c4;
+  --blue-lt: #eef3fc;
+  --blue-mid: #d6e4f7;
+  --blue-dark: #143fa0;
+  --rule: #d8dde8;
+  --muted: #5a6472;
+  --muted-lt: #94a3b8;
+  --text: #0e1b2e;
+  --tip-bg: #0e1b2e;
+  --tip-fg: #ffffff;
+  --on-primary: #ffffff;
+  --bldg-lbl: rgba(14, 27, 46, 0.78);
+}
+
+html[data-theme="midnight"] {
+  --bg: #0f131a;
+  --paper: #161b24;
+  --surface: #1e2532;
+  --surface-glass: rgba(22, 27, 36, 0.96);
+  --panel-glass: rgba(22, 27, 36, 0.985);
+  --row-border: #283141;
+  --navy: #f3f4f6;
+  --navy-fg: #0f131a;
+  --blue: #f59e0b;
+  --blue-lt: rgba(245, 158, 11, 0.14);
+  --blue-mid: rgba(245, 158, 11, 0.35);
+  --blue-dark: #d97706;
+  --rule: #2d3748;
+  --muted: #9ca3af;
+  --muted-lt: #6b7280;
+  --text: #f3f4f6;
+  --tip-bg: #0b0f17;
+  --tip-fg: #f9fafb;
+  --on-primary: #11151c;
+  --label-halo: #0b0f17;
+  --bldg-lbl: rgba(243, 244, 246, 0.82);
+}
+
+html[data-theme="midnight"] #map { background: #0f131a; }
+html[data-theme="midnight"] .leaflet-tile-pane { filter: brightness(0.76) contrast(1.06) saturate(0.85); }
+html[data-theme="midnight"] .tb-btn.on-live { background: rgba(16, 185, 129, 0.16); border-color: #10b981; color: #6ee7b7; }
+html[data-theme="midnight"] .p-pill.ok { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+html[data-theme="midnight"] .p-pill.soon { background: rgba(245, 158, 11, 0.16); border-color: rgba(251, 191, 36, 0.45); color: #fcd34d; }
+html[data-theme="midnight"] .p-pill.closed { background: #262f3f; border-color: #374151; color: #9ca3af; }
+html[data-theme="midnight"] .p-pill.gmap { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.4); color: #fde68a; }
+html[data-theme="midnight"] .p-pill.role-meal { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.4); color: #6ee7b7; }
+html[data-theme="midnight"] .p-pill.role-cafe { background: rgba(139, 92, 246, 0.18); border-color: rgba(167, 139, 250, 0.45); color: #ddd6fe; }
+html[data-theme="midnight"] .p-pill.role-drink { background: rgba(236, 72, 153, 0.18); border-color: rgba(244, 114, 182, 0.45); color: #fbcfe8; }
+html[data-theme="midnight"] .p-pill.acc-box { background: rgba(59, 130, 246, 0.16); border-color: rgba(96, 165, 250, 0.4); color: #bfdbfe; }

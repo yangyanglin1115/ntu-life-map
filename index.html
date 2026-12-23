@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="terracotta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#c2410c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>臺大校園生活地圖｜NTU Campus Atlas</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="apple-touch-icon" href="assets/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/deck.css" />
+</head>
+<body>
+  <!-- 1. 統一頂部導覽列 -->
+  <header id="topbar">
+    <div id="logo" onclick="App.resetView()" title="回到臺大校總區全景">
+      <div id="logo-icon">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s-6.5-5.4-6.5-11a6.5 6.5 0 1 1 13 0c0 5.6-6.5 11-6.5 11z"/>
+          <circle cx="12" cy="10" r="2.4"/>
+        </svg>
+      </div>
+      <div class="logo-text-group">
+        <span id="logo-text">臺大校園生活地圖</span>
+        <span class="logo-tagline" id="logoTagline">NTU Campus Atlas · 抽牌切換校園圖層</span>
+      </div>
+    </div>
+
+    <!-- 撲克牌選圖觸發鈕 -->
+    <button class="deck-trigger-btn" id="topDeckBtn" type="button" onclick="DeckUI.open()" title="打開撲克牌選圖器（按 M）">
+      <span class="deck-mini-cards" aria-hidden="true"><span></span><span></span></span>
+      <span id="activeDeckName">美食地圖</span>
+      <span class="deck-btn-lbl">▾ 換牌</span>
+    </button>
+
+    <div id="search-wrap">
+      <svg id="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="22" y2="22"/></svg>
+      <input id="searchInput" type="search" autocomplete="off" placeholder="搜尋餐廳、館舍或廁所…（按 /）" />
+      <button id="searchClear" title="清除">
+        <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+      </button>
+      <div id="searchDropdown"></div>
+    </div>
+
+    <div class="topbar-sep"></div>
+
+    <button class="tb-btn nav-direct" type="button" onclick="App.openNearby()" title="附近清單">
+      <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 21s-6-5-6-10a6 6 0 1 1 12 0c0 5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span class="tb-lbl">附近</span>
+    </button>
+    <button class="tb-btn nav-direct" type="button" onclick="App.openRanking()" title="好評排行榜">
+      <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+      <span class="tb-lbl">排行</span>
+    </button>
+    <button class="tb-btn nav-direct" type="button" onclick="App.startAddPoint()" title="參與式新增點位">
+      <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span class="tb-lbl">新增</span>
+    </button>
+
+    <div class="tb-wrap">
+      <button class="tb-btn" id="layerBtn" type="button" title="配色主題、底圖與圖層設定">
+        <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 3 2 8.5 12 14 22 8.5 12 3"/><polyline points="2 13 12 18.5 22 13"/><polyline points="2 17.5 12 23 22 17.5"/></svg>
+        <span class="tb-lbl">配色與設定</span>
+      </button>
+      <div class="drop-menu" id="layerMenu">
+        <div class="lm-head">配色主題與地圖設定</div>
+        <div class="lm-scroll" id="layerScroll"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 動態快捷篩選列（隨目前圖層卡片切換內容） -->
+  <nav id="filter-ribbon" aria-label="快捷篩選列">
+    <div class="rib-scroll" id="ribbonScroll"></div>
+    <div class="tb-wrap" id="advFilterWrap">
+      <button class="tb-btn rib-open-btn" id="filterBtn" type="button" title="進階條件篩選">
+        <svg class="ui-ico-sm" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+        <span>進階</span><span class="tb-badge" id="visibleCount">0</span>
+      </button>
+      <div class="drop-menu" id="filterMenu">
+        <div class="lm-head" id="filterMenuHead">進階條件篩選</div>
+        <div class="lm-actions" id="filterMenuActions"></div>
+        <div class="lm-scroll" id="filterScroll"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 3. 單一活地圖容器 -->
+  <div id="map"></div>
+
+  <!-- 製圖學元素：指北針＋黑白比例尺 -->
+  <div class="carto-left">
+    <div class="north-arrow" title="正北">
+      <svg width="16" height="16" viewBox="0 0 24 24">
+        <polygon points="12,2 16,13 12,11 8,13" fill="#c8281f"/>
+        <polygon points="12,22 16,13 12,15 8,13" fill="#94a3b8"/>
+      </svg>
+    </div>
+    <div class="custom-scale-bar" id="customScale"></div>
+  </div>
+
+  <!-- 左下步行範圍切換（美食／雙層時顯示） -->
+  <div id="mode-toggle" role="group" aria-label="步行範圍">
+    <button class="mode-btn" id="mode10" onclick="FoodLayer.setWalkLimit(10)">10 分內</button>
+    <button class="mode-btn active" id="mode20" onclick="FoodLayer.setWalkLimit(20)">20 分內</button>
+  </div>
+
+  <div id="hint">點擊地標查看詳情 · 按 M 抽牌切換地圖 · 按 / 快速搜尋</div>
+
+  <!-- 右下控制與圖例 -->
+  <div class="map-tools">
+    <div class="tool-group">
+      <button class="tool-btn" onclick="MapEngine.map.zoomIn()" title="放大">
+        <svg class="ui-ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="tool-btn" onclick="MapEngine.map.zoomOut()" title="縮小">
+        <svg class="ui-ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="tool-btn" id="btnGps" title="定位與羅盤朝向">
+        <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><line x1="12" y1="2" x2="12" y2="4.5"/><line x1="12" y1="19.5" x2="12" y2="22"/><line x1="2" y1="12" x2="4.5" y2="12"/><line x1="19.5" y1="12" x2="22" y2="12"/></svg>
+      </button>
+    </div>
+    <div id="legend"></div>
+  </div>
+
+  <!-- 4. 響應式詳情面板 -->
+  <div id="mobile-backdrop" onclick="App.closePanel()"></div>
+  <aside id="panel" aria-label="地點詳情">
+    <div id="panel-bar"></div>
+    <div class="panel-handle"></div>
+    <div id="panel-header">
+      <h2 id="panel-name">載入中…</h2>
+      <button id="panel-close" onclick="App.closePanel()" title="關閉">
+        <svg width="11" height="11" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="1.5" y1="1.5" x2="8.5" y2="8.5"/><line x1="8.5" y1="1.5" x2="1.5" y2="8.5"/></svg>
+      </button>
+    </div>
+    <div id="panel-body"></div>
+  </aside>
+
+  <!-- 5. 手機底部 5 格導覽列（中央醒目「抽牌換圖」） -->
+  <nav id="mobile-dock" aria-label="手機快捷工具列">
+    <button class="dock-btn" type="button" onclick="App.openNearby()">
+      <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 21s-6-5-6-10a6 6 0 1 1 12 0c0 5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+      <span>附近</span>
+    </button>
+    <button class="dock-btn" type="button" onclick="App.openRanking()">
+      <svg class="ui-ico" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+      <span>排行</span>
+    </button>
+    <button class="dock-btn dock-deck" type="button" onclick="DeckUI.open()">
+      <span class="deck-mini-cards" aria-hidden="true"><span></span><span></span></span>
+      <span>抽牌換圖</span>
+    </button>
+    <button class="dock-btn" type="button" onclick="App.startAddPoint()">
+      <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>新增</span>
+    </button>
+    <button class="dock-btn" type="button" onclick="App.openQuickModeOrCampus()">
+      <svg class="ui-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      <span id="mobileExtraLbl">20 分內</span>
+    </button>
+  </nav>
+
+  <!-- 6. 撲克牌手牌選圖器（60fps GPU-Only） -->
+  <div id="deck-overlay" role="dialog" aria-modal="true" aria-label="選擇地圖牌組">
+    <div class="deck-header">
+      <span class="deck-eyebrow">NTU CAMPUS ATLAS · MAP DECK</span>
+      <h1 class="deck-title">抽一張臺大校園生活地圖</h1>
+      <p class="deck-sub">左右點選或滑動手牌，再次點擊即可出牌切換圖層</p>
+    </div>
+
+    <div class="deck-stage" id="deckStage"></div>
+
+    <div class="deck-dots" id="deckDots"></div>
+
+    <div class="deck-footer">
+      <button class="deck-cta" id="deckDealBtn" type="button">出牌進入地圖</button>
+      <button class="deck-close-btn" id="deckCloseBtn" type="button" onclick="DeckUI.close()">先回地圖</button>
+    </div>
+  </div>
+
+  <!-- 7. 樓層平面圖 Modal -->
+  <div class="modal-bg" id="fpModal" onclick="if(event.target===this) ToiletLayer.closeFloorPlan()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="fpTitle">樓層平面與配置</div>
+        <button id="panel-close" onclick="ToiletLayer.closeFloorPlan()" title="關閉">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-tabs" id="fpTabs" style="flex-wrap:wrap;"></div>
+        <div id="fpImgContainer"></div>
+        <p id="fpDesc" style="margin-top:10px;font-size:0.82rem;line-height:1.55;color:var(--muted);"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. 照片 Lightbox -->
+  <div id="lightbox" onclick="App.closeLightbox()">
+    <img id="lightboxImg" src="" alt="放大檢視" />
+    <span id="lightboxCredit"></span>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/map-engine.js"></script>
+  <script src="js/food-layer.js"></script>
+  <script src="js/toilet-layer.js"></script>
+  <script src="js/deck.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
