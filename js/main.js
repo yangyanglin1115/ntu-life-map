@@ -110,7 +110,7 @@ window.App = (() => {
 
     refreshActiveLayers();
     if (fromUserDeal) {
-      AtlasUtil.showToast(deckId === "custom" ? `已套疊 ${activeIds.length} 個圖層` : `已出牌：${cardMeta.title}`);
+      AtlasUtil.showToast(deckId === "custom" ? `已套疊 ${activeIds.length} 個圖層` : `已切換至：${cardMeta.title}`);
     }
   }
 

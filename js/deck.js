@@ -29,7 +29,7 @@ window.DeckUI = (() => {
         </div>
         <div class="card-foot">
           <span>${c.comingSoon ? "COMING SOON" : "NTU ATLAS"}</span>
-          <span class="card-play-tag">${c.comingSoon ? "點我許願 →" : "出牌探索 →"}</span>
+          <span class="card-play-tag">${c.comingSoon ? "點我許願 →" : "進入地圖 →"}</span>
         </div>
       </article>
     `).join("");
@@ -115,9 +115,9 @@ window.DeckUI = (() => {
         dealBtn.textContent = "許願下一張校園地圖";
       } else if (activeCard.id === "custom") {
         const n = (AtlasState.customLayers || []).length;
-        dealBtn.textContent = `出牌：套疊已選 ${n} 個圖層`;
+        dealBtn.textContent = `套疊已選 ${n} 個圖層`;
       } else {
-        dealBtn.textContent = `出牌：進入${activeCard.shortName}`;
+        dealBtn.textContent = `進入${activeCard.shortName}`;
       }
     }
   }
@@ -162,7 +162,7 @@ window.DeckUI = (() => {
     localStorage.setItem("ntu_atlas_custom_layers_v1", JSON.stringify(list));
     renderCustomPicker();
     const dealBtn = document.getElementById("deckDealBtn");
-    if (dealBtn) dealBtn.textContent = `出牌：套疊已選 ${list.length} 個圖層`;
+    if (dealBtn) dealBtn.textContent = `套疊已選 ${list.length} 個圖層`;
   }
 
   function focusCard(idx) {
