@@ -457,7 +457,7 @@ window.App = (() => {
 
   function openExport() {
     openPanel("匯出校園圖資", `
-      <div class="p-section-header">臺大美食地圖（329+ 處）</div>
+      <div class="p-section-header">臺大美食地圖（316+ 處）</div>
       <div class="p-actions">
         <button class="btn primary" onclick="FoodLayer.ensureLoaded().then(()=>FoodLayer.exportData('csv'))">美食 CSV</button>
         <button class="btn" onclick="FoodLayer.ensureLoaded().then(()=>FoodLayer.exportData('geojson'))">美食 GeoJSON</button>
@@ -474,7 +474,7 @@ window.App = (() => {
     openPanel(focusWish ? "許願下一個校園圖層" : "關於臺大校園生活地圖", `
       <div class="p-section-rows">
         <div class="p-row"><span class="p-row-lbl">整合架構</span><span class="p-row-val">單一 Leaflet 空間引擎＋多圖層切換架構（PWA／App 擴充就緒）</span></div>
-        <div class="p-row"><span class="p-row-lbl">資料規模</span><span class="p-row-val">329 處校內外餐飲 ＋ 214 處校內廁所 ＋ 301 棟官方建物輪廓</span></div>
+        <div class="p-row"><span class="p-row-lbl">資料規模</span><span class="p-row-val">316 處校內外餐飲 ＋ 214 處校內廁所 ＋ 301 棟官方建物輪廓</span></div>
         <div class="p-row"><span class="p-row-lbl">雲端共編</span><span class="p-row-val">完整保留美食與廁所各自既有雲端評分資料庫</span></div>
       </div>
       <div class="p-section-header">${focusWish ? "許願下一個校園圖層" : "回報問題或許願新圖層"}</div>

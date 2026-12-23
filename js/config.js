@@ -18,7 +18,7 @@ window.AtlasConfig = {
       suit: "01",
       shortName: "美食地圖",
       title: "臺大美食地圖",
-      countLabel: "329 處餐飲",
+      countLabel: "316 處餐飲",
       desc: "校內與 118 巷、公館、溫州街步行 20 分鐘內真實營業店家與即時時段。",
       chips: ["營業中篩選", "10/20分步行圈", "只看正餐"],
       cardClass: "card-food",
@@ -66,7 +66,7 @@ window.AtlasConfig = {
 
   MAX_OVERLAY_LAYERS: 2,
   OVERLAY_OPTIONS: [
-    { id: "food", name: "臺大美食地圖", sub: "329 處餐飲・圓/菱/方點", color: "#c2410c", ready: true },
+    { id: "food", name: "臺大美食地圖", sub: "316 處餐飲・圓/菱/方點", color: "#c2410c", ready: true },
     { id: "toilet", name: "臺大廁所地圖", sub: "214 處廁所・圓角方標", color: "#0d9488", ready: true },
     { id: "water", name: "校園飲水機地圖", sub: "即將推出・敬請期待", color: "#0284c7", ready: false },
     { id: "study", name: "插座與讀書點", sub: "即將推出・敬請期待", color: "#7c3aed", ready: false }
