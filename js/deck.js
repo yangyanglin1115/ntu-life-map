@@ -144,13 +144,21 @@ window.DeckUI = (() => {
     const found = cards.findIndex(c => c.id === targetId);
     focusedIdx = found >= 0 ? found : 0;
     isOpen = true;
+    const isStandalone = window.navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    const tipEl = document.getElementById("iosA2hsTip");
+    const stepsEl = document.getElementById("iosA2hsSteps");
+    if (tipEl) tipEl.style.display = isStandalone ? "none" : "inline-flex";
+    if (stepsEl) stepsEl.classList.remove("open");
     const overlay = document.getElementById("deck-overlay");
     if (overlay) {
       overlay.classList.add("open");
       layoutFan();
     }
-    // Hide "先回地圖" button only if user hasn't picked a deck yet on first visit?
-    // Keeping it visible is friendlier so user never feels trapped!
+  }
+
+  function toggleIosGuide() {
+    const stepsEl = document.getElementById("iosA2hsSteps");
+    if (stepsEl) stepsEl.classList.toggle("open");
   }
 
   function close() {
@@ -168,5 +176,5 @@ window.DeckUI = (() => {
     else if (e.key === "Escape") { e.preventDefault(); close(); }
   });
 
-  return { renderDeck, open, close, focusCard, isOpen: () => isOpen };
+  return { renderDeck, open, close, focusCard, toggleIosGuide, isOpen: () => isOpen };
 })();
