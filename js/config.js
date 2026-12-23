@@ -15,7 +15,7 @@ window.AtlasConfig = {
   DECK_CARDS: [
     {
       id: "food",
-      suit: "♠ 01",
+      suit: "01",
       shortName: "美食地圖",
       title: "臺大美食地圖",
       countLabel: "329 處餐飲",
@@ -27,7 +27,7 @@ window.AtlasConfig = {
     },
     {
       id: "toilet",
-      suit: "♥ 02",
+      suit: "02",
       shortName: "廁所地圖",
       title: "臺大廁所地圖",
       countLabel: "214 處廁所",
@@ -39,7 +39,7 @@ window.AtlasConfig = {
     },
     {
       id: "custom",
-      suit: "★ 03",
+      suit: "03",
       shortName: "自選套疊",
       title: "自選套疊圖層",
       countLabel: "最多 2 層",
@@ -51,11 +51,11 @@ window.AtlasConfig = {
     },
     {
       id: "soon",
-      suit: "＋ 04",
+      suit: "04",
       shortName: "敬請期待",
-      title: "下一張圖層…",
-      countLabel: "盲盒預告",
-      desc: "飲水機地圖？插座讀書點？還是下雨天遮雨動線？點這張牌許願下一張校園牌！",
+      title: "更多校園圖層",
+      countLabel: "即將推出",
+      desc: "飲水機地圖？插座讀書點？還是下雨天遮雨動線？點這裡告訴我們你最想看哪一種地圖！",
       chips: ["飲水機", "插座讀書點", "遮雨動線"],
       cardClass: "card-soon",
       tagline: "NTU Campus Atlas",

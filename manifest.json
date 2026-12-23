@@ -1,7 +1,7 @@
 {
   "name": "臺大校園生活地圖｜NTU Campus Atlas",
   "short_name": "臺大生活地圖",
-  "description": "整合臺大美食地圖與臺大廁所地圖的參與式校園生活圖誌，支援撲克牌選圖與多圖層探索。",
+  "description": "整合臺大美食地圖與臺大廁所地圖的參與式校園生活圖誌，支援多圖層切換與自選套疊探索。",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f1ece3",

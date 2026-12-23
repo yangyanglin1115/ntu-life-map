@@ -315,9 +315,9 @@ window.App = (() => {
     const el = document.getElementById("layerScroll");
     if (!el) return;
     el.innerHTML = `
-      <div class="lm-sec">地圖牌組（撲克牌切換）</div>
+      <div class="lm-sec">校園地圖切換</div>
       <div class="lm-row" onclick="App.closeMenus(); DeckUI.open()">
-        <span class="lm-label" style="color:var(--blue);">♠ 打開撲克牌選圖器</span>
+        <span class="lm-label" style="color:var(--blue);">切換地圖或自選套疊</span>
         <span class="sug-badge">${(AtlasConfig.DECK_CARDS.find(c => c.id === AtlasState.activeDeck) || {}).shortName || ""}</span>
       </div>
       <div class="lm-sec">畫面配色主題</div>
@@ -470,15 +470,15 @@ window.App = (() => {
   }
 
   function openAbout(focusWish = false) {
-    openPanel(focusWish ? "許願下一張校園地圖牌" : "關於臺大校園生活地圖", `
+    openPanel(focusWish ? "許願下一個校園圖層" : "關於臺大校園生活地圖", `
       <div class="p-section-rows">
-        <div class="p-row"><span class="p-row-lbl">整合架構</span><span class="p-row-val">單一 Leaflet 空間引擎＋撲克牌多圖層架構（PWA／App 擴充就緒）</span></div>
+        <div class="p-row"><span class="p-row-lbl">整合架構</span><span class="p-row-val">單一 Leaflet 空間引擎＋多圖層切換架構（PWA／App 擴充就緒）</span></div>
         <div class="p-row"><span class="p-row-lbl">資料規模</span><span class="p-row-val">329 處校內外餐飲 ＋ 214 處校內廁所 ＋ 301 棟官方建物輪廓</span></div>
         <div class="p-row"><span class="p-row-lbl">雲端共編</span><span class="p-row-val">完整保留美食與廁所各自既有雲端評分資料庫</span></div>
       </div>
-      <div class="p-section-header">${focusWish ? "投票／許願下一張圖層卡" : "回報問題或許願新圖層"}</div>
+      <div class="p-section-header">${focusWish ? "許願下一個校園圖層" : "回報問題或許願新圖層"}</div>
       <div class="exp-card">
-        <textarea id="fbText" class="field" rows="3" placeholder="${focusWish ? "最想要下一張牌是什麼？（例：飲水機地圖、插座讀書點、下雨遮雨動線…）" : "發現店家歇業、位置偏差或想許願新功能？"}"></textarea>
+        <textarea id="fbText" class="field" rows="3" placeholder="${focusWish ? "最希望接下來新增什麼地圖？（例：飲水機地圖、插座讀書點、下雨遮雨動線…）" : "發現店家歇業、位置偏差或想許願新功能？"}"></textarea>
         <button class="btn navy" style="width:100%;" onclick="App.sendFeedback()">送出許願／回饋</button>
       </div>
     `);

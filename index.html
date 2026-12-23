@@ -30,15 +30,15 @@
       </div>
       <div class="logo-text-group">
         <span id="logo-text">臺大校園生活地圖</span>
-        <span class="logo-tagline" id="logoTagline">NTU Campus Atlas · 抽牌切換校園圖層</span>
+        <span class="logo-tagline" id="logoTagline">NTU Campus Atlas · 臺大校園生活圖誌</span>
       </div>
     </div>
 
-    <!-- 撲克牌選圖觸發鈕 -->
-    <button class="deck-trigger-btn" id="topDeckBtn" type="button" onclick="DeckUI.open()" title="打開撲克牌選圖器（按 M）">
+    <!-- 切換地圖觸發鈕 -->
+    <button class="deck-trigger-btn" id="topDeckBtn" type="button" onclick="DeckUI.open()" title="切換校園地圖（按 M）">
       <span class="deck-mini-cards" aria-hidden="true"><span></span><span></span></span>
       <span id="activeDeckName">美食地圖</span>
-      <span class="deck-btn-lbl">▾ 換牌</span>
+      <span class="deck-btn-lbl">▾ 切換</span>
     </button>
 
     <div id="search-wrap">
@@ -113,7 +113,7 @@
     <button class="mode-btn active" id="mode20" onclick="FoodLayer.setWalkLimit(20)">20 分內</button>
   </div>
 
-  <div id="hint">點擊地標查看詳情 · 按 M 抽牌切換地圖 · 按 / 快速搜尋</div>
+  <div id="hint">點擊地標查看詳情 · 按 M 切換地圖 · 按 / 快速搜尋</div>
 
   <!-- 右下控制與圖例 -->
   <div class="map-tools">
@@ -145,7 +145,7 @@
     <div id="panel-body"></div>
   </aside>
 
-  <!-- 5. 手機底部 5 格導覽列（中央醒目「抽牌換圖」） -->
+  <!-- 5. 手機底部 5 格導覽列（中央醒目「切換地圖」） -->
   <nav id="mobile-dock" aria-label="手機快捷工具列">
     <button class="dock-btn" type="button" onclick="App.openNearby()">
       <svg class="ui-ico" viewBox="0 0 24 24"><path d="M12 21s-6-5-6-10a6 6 0 1 1 12 0c0 5-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
@@ -157,7 +157,7 @@
     </button>
     <button class="dock-btn dock-deck" type="button" onclick="DeckUI.open()">
       <span class="deck-mini-cards" aria-hidden="true"><span></span><span></span></span>
-      <span>抽牌換圖</span>
+      <span>切換地圖</span>
     </button>
     <button class="dock-btn" type="button" onclick="App.startAddPoint()">
       <svg class="ui-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
@@ -169,12 +169,12 @@
     </button>
   </nav>
 
-  <!-- 6. 撲克牌手牌選圖器（60fps GPU-Only） -->
-  <div id="deck-overlay" role="dialog" aria-modal="true" aria-label="選擇地圖牌組">
+  <!-- 6. 扇形卡片地圖切換器（60fps GPU-Only） -->
+  <div id="deck-overlay" role="dialog" aria-modal="true" aria-label="選擇校園地圖">
     <div class="deck-header">
-      <span class="deck-eyebrow">NTU CAMPUS ATLAS · MAP DECK</span>
-      <h1 class="deck-title">抽一張臺大校園生活地圖</h1>
-      <p class="deck-sub">左右點選或滑動卡片，再次點擊即可切換圖層</p>
+      <span class="deck-eyebrow">NTU CAMPUS ATLAS</span>
+      <h1 class="deck-title">選擇臺大校園生活地圖</h1>
+      <p class="deck-sub">左右滑動或點選卡片，再次點擊即可進入地圖</p>
       <button type="button" class="ios-a2hs-tip" id="iosA2hsTip" onclick="DeckUI.toggleIosGuide()">
         <svg class="ui-ico-sm" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         <span><strong>Apple / iPhone 用戶：</strong>點「分享 → 加入主畫面」即可像 App 一樣使用</span>
