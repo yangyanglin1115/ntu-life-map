@@ -202,8 +202,20 @@ window.MapEngine = (() => {
     if (!navigator.geolocation) return AtlasUtil.showToast("此瀏覽器不支援定位功能");
     startCompass();
     const btn = document.getElementById("btnGps");
-    if (btn) btn.classList.add("tracking");
+    const origHtml = btn ? (btn.dataset.origHtml || btn.innerHTML) : "";
+    if (btn) {
+      if (!btn.dataset.origHtml) btn.dataset.origHtml = origHtml;
+      btn.classList.add("locating");
+      btn.innerHTML = `<span class="atlas-orb" aria-label="定位中"></span>`;
+    }
+    const restoreBtn = (tracking) => {
+      if (!btn) return;
+      btn.classList.remove("locating");
+      if (tracking) btn.classList.add("tracking"); else btn.classList.remove("tracking");
+      if (btn.dataset.origHtml) btn.innerHTML = btn.dataset.origHtml;
+    };
     navigator.geolocation.getCurrentPosition(pos => {
+      restoreBtn(true);
       const { latitude: lat, longitude: lon } = pos.coords;
       AtlasState.userLatLng = [lat, lon];
       if (!gpsMarker) {
@@ -225,7 +237,7 @@ window.MapEngine = (() => {
         AtlasUtil.showToast("你目前位置超出臺大地圖範圍", 3000);
       }
     }, () => {
-      if (btn) btn.classList.remove("tracking");
+      restoreBtn(false);
       AtlasUtil.showToast("無法取得定位，請確認瀏覽器定位權限");
     }, { enableHighAccuracy: true, timeout: 8000 });
   }

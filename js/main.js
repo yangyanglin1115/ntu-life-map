@@ -28,6 +28,7 @@ window.App = (() => {
       : "linear-gradient(90deg, var(--blue) 0%, var(--blue-dark) 100%)";
     document.getElementById("panel").classList.add("open");
     if (window.innerWidth <= 720) document.getElementById("mobile-backdrop").classList.add("open");
+    if (window.AtlasMotion) AtlasMotion.enhanceImages(document.getElementById("panel-body"));
   }
 
   function closePanel() {
@@ -41,6 +42,7 @@ window.App = (() => {
     cEl.textContent = credit ? `來源：${credit}` : "";
     cEl.style.display = credit ? "inline-block" : "none";
     document.getElementById("lightbox").classList.add("open");
+    if (window.AtlasMotion) AtlasMotion.enhanceImages(document.getElementById("lightbox"));
   }
 
   function closeLightbox() {
@@ -100,7 +102,10 @@ window.App = (() => {
 
     // Toggle 10/20 walk pill visibility
     const walkToggle = document.getElementById("mode-toggle");
-    if (walkToggle) walkToggle.style.display = hasFood ? "flex" : "none";
+    if (walkToggle) {
+      walkToggle.style.display = hasFood ? "flex" : "none";
+      if (hasFood && window.AtlasMotion) requestAnimationFrame(() => AtlasMotion.syncWalkThumb(false));
+    }
     const mobileExtra = document.getElementById("mobileExtraLbl");
     if (mobileExtra) mobileExtra.textContent = !hasFood ? "跳轉校區" : `${AtlasState.food.maxWalkMin} 分內`;
 

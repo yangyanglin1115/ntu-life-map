@@ -1,0 +1,327 @@
+/* =========================================================
+   NTU Campus Atlas — Restrained Native Motion System
+   Pure CSS / GPU-composited · Zero runtime dependencies
+   Effects: Border beam · Liquid metal · Distortion waves ·
+            Gooey sliding pills · Progressive image reveal ·
+            Thinking orb
+   ========================================================= */
+
+@property --atlas-beam-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* 1. BORDER BEAM — Focused Playing Card Only (1.5px, calm 6.5s loop) */
+.map-card {
+  --beam-c1: rgba(253, 186, 116, 0.92);
+  --beam-c2: rgba(255, 255, 255, 0.85);
+}
+.map-card.card-food   { --beam-c1: rgba(251, 146, 60, 0.92);  --beam-c2: rgba(254, 215, 170, 0.9); }
+.map-card.card-toilet { --beam-c1: rgba(45, 212, 191, 0.92);  --beam-c2: rgba(204, 251, 241, 0.9); }
+.map-card.card-both   { --beam-c1: rgba(251, 191, 36, 0.95);  --beam-c2: rgba(254, 243, 199, 0.95); }
+.map-card.card-soon   { --beam-c1: rgba(148, 163, 184, 0.65); --beam-c2: rgba(226, 232, 240, 0.65); }
+
+.card-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.75px;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  background: conic-gradient(
+    from var(--atlas-beam-angle),
+    transparent 0deg,
+    transparent 230deg,
+    var(--beam-c1) 288deg,
+    var(--beam-c2) 320deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.map-card.active .card-beam {
+  opacity: 1;
+  animation: atlasBeamSpin 6.5s linear infinite;
+}
+
+@keyframes atlasBeamSpin {
+  to { --atlas-beam-angle: 360deg; }
+}
+
+/* 2. LIQUID METAL — Gentle Specular Foil Sheen on Active Card Emblem & Title */
+.map-card .card-emblem {
+  position: relative;
+  overflow: hidden;
+}
+.map-card.active .card-emblem::after {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 65%
+  );
+  transform: translate3d(-130%, 0, 0);
+  animation: atlasMetalSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+
+.map-card.active .card-name {
+  background: linear-gradient(
+    108deg,
+    #ffffff 28%,
+    #fff7ed 44%,
+    #ffffff 50%,
+    rgba(255, 255, 255, 0.9) 62%,
+    #ffffff 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: atlasTextSheen 5.6s ease-in-out infinite;
+}
+.map-card.card-both.active .card-name {
+  background: linear-gradient(
+    108deg,
+    #fef3c7 24%,
+    #fde68a 42%,
+    #ffffff 50%,
+    #fcd34d 60%,
+    #fef3c7 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle metallic glint on primary deck CTA hover */
+.deck-cta {
+  position: relative;
+  overflow: hidden;
+}
+.deck-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(194, 65, 12, 0.14) 50%, transparent 70%);
+  transform: translate3d(-120%, 0, 0);
+  pointer-events: none;
+}
+.deck-cta:hover::after {
+  animation: atlasCtaGlint 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes atlasMetalSweep {
+  0%, 58% { transform: translate3d(-130%, 0, 0); }
+  100%    { transform: translate3d(130%, 0, 0); }
+}
+@keyframes atlasTextSheen {
+  0%, 55% { background-position: 120% 0; }
+  100%    { background-position: -120% 0; }
+}
+@keyframes atlasCtaGlint {
+  from { transform: translate3d(-120%, 0, 0); }
+  to   { transform: translate3d(120%, 0, 0); }
+}
+
+/* 3. DISTORTION WAVES — Deal Card Map Transition */
+#deck-wave-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2050;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  opacity: 0;
+}
+#deck-wave-layer.active {
+  opacity: 1;
+}
+.wave-ring {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2px solid var(--wave-color, #c2410c);
+  background: radial-gradient(circle, var(--wave-glow, rgba(194, 65, 12, 0.18)) 0%, transparent 70%);
+  transform: translate3d(0, 0, 0) scale(0.4);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+#deck-wave-layer.active .wave-ring.r1 {
+  animation: atlasWaveExpand 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#deck-wave-layer.active .wave-ring.r2 {
+  border-width: 1.25px;
+  animation: atlasWaveExpand 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0.08s forwards;
+}
+@keyframes atlasWaveExpand {
+  0%   { opacity: 0.72; transform: translate3d(0, 0, 0) scale(0.5); }
+  55%  { opacity: 0.36; }
+  100% { opacity: 0;    transform: translate3d(0, 0, 0) scale(16); }
+}
+
+/* 4. GOOEY SPRING-SLIDING CAPSULE — Walk Toggle & Segmented Tabs */
+#mode-toggle {
+  position: fixed;
+}
+#mode-toggle .mode-btn {
+  position: relative;
+  z-index: 2;
+  transition: color 0.2s ease, transform 0.16s cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+#mode-toggle .mode-btn.active {
+  background: transparent;
+  box-shadow: none;
+  color: var(--on-primary);
+}
+.gooey-pill-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 4px;
+  background: var(--blue);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  z-index: 1;
+  pointer-events: none;
+  transform-origin: center;
+  transition: transform 0.32s cubic-bezier(0.34, 1.38, 0.56, 1), width 0.28s cubic-bezier(0.34, 1.38, 0.56, 1);
+  will-change: transform, width;
+}
+.gooey-pill-thumb.stretch {
+  animation: atlasGooStretch 0.28s ease;
+}
+@keyframes atlasGooStretch {
+  0%   { transform: translate3d(var(--pill-x, 0px), 0, 0) scale(1, 1); }
+  45%  { transform: translate3d(var(--pill-x, 0px), 0, 0) scale(1.12, 0.86); }
+  100% { transform: translate3d(var(--pill-x, 0px), 0, 0) scale(1, 1); }
+}
+
+.seg-tabs {
+  position: relative;
+}
+.seg-tabs .seg-tab {
+  position: relative;
+  z-index: 2;
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.seg-tabs .seg-tab.active {
+  background: var(--navy);
+  color: var(--navy-fg);
+  border-color: var(--navy);
+  animation: atlasTabPop 0.24s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+@keyframes atlasTabPop {
+  0%   { transform: scale(0.95); }
+  55%  { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* Tactile spring on filter chips */
+.rib-chip:active, .rib-seg:active, .qtag:active, .tool-btn:active {
+  transform: scale(0.94);
+}
+
+/* 5. IMAGE GENERATION — Progressive Blur-to-Crisp Reveal */
+.p-photo, .fp-img-box {
+  background: linear-gradient(110deg, var(--paper) 25%, var(--bg) 50%, var(--paper) 75%);
+  background-size: 200% 100%;
+  animation: atlasImgShimmer 1.4s ease-in-out infinite;
+}
+.p-photo.img-ready, .fp-img-box.img-ready {
+  animation: none;
+  background: var(--paper);
+}
+.p-photo img, .fp-img-box img, #lightbox img {
+  transition: opacity 0.32s ease, filter 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.p-photo img.img-reveal-pending,
+.fp-img-box img.img-reveal-pending,
+#lightbox img.img-reveal-pending {
+  opacity: 0.25;
+  filter: blur(12px) saturate(0.8);
+  transform: scale(1.035);
+}
+.p-photo img.img-reveal-done,
+.fp-img-box img.img-reveal-done,
+#lightbox img.img-reveal-done {
+  opacity: 1;
+  filter: blur(0) saturate(1);
+  transform: scale(1);
+}
+@keyframes atlasImgShimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* 6. THINKING ORB — Compact Orbiting Pulse for GPS Lock & Async Loading */
+.atlas-orb {
+  position: relative;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.atlas-orb::before,
+.atlas-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+.atlas-orb::before {
+  opacity: 0.26;
+  animation: atlasOrbPulse 1.2s ease-in-out infinite;
+}
+.atlas-orb::after {
+  border-color: currentColor transparent transparent transparent;
+  animation: atlasOrbSpin 0.85s linear infinite;
+}
+@keyframes atlasOrbSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes atlasOrbPulse {
+  0%, 100% { transform: scale(0.88); opacity: 0.25; }
+  50%      { transform: scale(1.16); opacity: 0.55; }
+}
+
+.tool-btn.locating {
+  background: var(--blue-lt);
+  color: var(--blue);
+}
+
+/* Accessibility: Respect Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .card-beam,
+  .map-card.active .card-emblem::after,
+  .map-card.active .card-name,
+  .deck-cta::after,
+  .wave-ring,
+  .gooey-pill-thumb.stretch,
+  .atlas-orb::before,
+  .atlas-orb::after,
+  .p-photo,
+  .fp-img-box {
+    animation: none !important;
+  }
+  .p-photo img.img-reveal-pending,
+  .fp-img-box img.img-reveal-pending,
+  #lightbox img.img-reveal-pending {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

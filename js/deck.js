@@ -15,6 +15,7 @@ window.DeckUI = (() => {
 
     stage.innerHTML = cards.map((c, idx) => `
       <article class="map-card ${c.cardClass}" data-idx="${idx}" data-id="${c.id}" role="button" tabindex="0" aria-label="${AtlasUtil.escapeHtml(c.title)}">
+        <span class="card-beam" aria-hidden="true"></span>
         <div class="card-corner">
           <span class="card-suit">${c.suit}</span>
           <span class="card-count-pill">${c.countLabel}</span>
@@ -182,6 +183,9 @@ window.DeckUI = (() => {
     const stage = document.getElementById("deckStage");
     const activeEl = stage?.querySelector(`.map-card[data-idx="${focusedIdx}"]`);
     if (activeEl) activeEl.classList.add("dealing");
+
+    // Distortion wave transition matching the dealt card's accent color
+    if (window.AtlasMotion) AtlasMotion.triggerWave(card.id);
 
     // Optional native haptic feedback if running inside Capacitor or supported browser
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
