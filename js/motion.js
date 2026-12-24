@@ -1,44 +1,11 @@
 /* =========================================================
    NTU Campus Atlas — Lightweight Native Motion Helpers
-   - Distortion Wave transition on deck deal
    - Gooey sliding capsule indicator for #mode-toggle
    - Progressive image blur-to-crisp reveal helper
    ========================================================= */
 window.AtlasMotion = (() => {
   const prefersReduced = () =>
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  const WAVE_PALETTE = {
-    food:   { color: "#fb923c", glow: "rgba(251, 146, 60, 0.20)" },
-    toilet: { color: "#2dd4bf", glow: "rgba(45, 212, 191, 0.20)" },
-    custom: { color: "#fbbf24", glow: "rgba(251, 191, 36, 0.22)" },
-    both:   { color: "#fbbf24", glow: "rgba(251, 191, 36, 0.22)" }
-  };
-
-  let waveTimer = null;
-  function triggerWave(deckId = "food") {
-    if (prefersReduced()) return;
-    let layer = document.getElementById("deck-wave-layer");
-    if (!layer) {
-      layer = document.createElement("div");
-      layer.id = "deck-wave-layer";
-      layer.setAttribute("aria-hidden", "true");
-      layer.innerHTML = `<span class="wave-ring r1"></span><span class="wave-ring r2"></span>`;
-      document.body.appendChild(layer);
-    }
-    const pal = WAVE_PALETTE[deckId] || WAVE_PALETTE.food;
-    layer.style.setProperty("--wave-color", pal.color);
-    layer.style.setProperty("--wave-glow", pal.glow);
-
-    layer.classList.remove("active");
-    void layer.offsetWidth; // restart animation cleanly
-    layer.classList.add("active");
-
-    clearTimeout(waveTimer);
-    waveTimer = setTimeout(() => {
-      layer.classList.remove("active");
-    }, 760);
-  }
 
   // Gooey sliding capsule for the 10/20 min walk toggle
   let thumbEl = null;
@@ -121,5 +88,5 @@ window.AtlasMotion = (() => {
     }
   });
 
-  return { triggerWave, syncWalkThumb, enhanceImages };
+  return { syncWalkThumb, enhanceImages };
 })();

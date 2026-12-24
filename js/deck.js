@@ -184,9 +184,6 @@ window.DeckUI = (() => {
     const activeEl = stage?.querySelector(`.map-card[data-idx="${focusedIdx}"]`);
     if (activeEl) activeEl.classList.add("dealing");
 
-    // Distortion wave transition matching the dealt card's accent color
-    if (window.AtlasMotion) AtlasMotion.triggerWave(card.id);
-
     // Optional native haptic feedback if running inside Capacitor or supported browser
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
 
