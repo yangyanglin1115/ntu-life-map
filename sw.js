@@ -1,4 +1,4 @@
-const CACHE_NAME = "ntu-life-atlas-v10";
+const CACHE_NAME = "ntu-life-atlas-v11";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
